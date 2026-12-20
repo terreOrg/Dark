@@ -94,15 +94,15 @@ Hooks.once("init",()=>{
 // Диагностика только читает встроенные сборники.
 async function checkPacks(){
  const result=[];
- for(const [name,count] of Object.entries({rules:15,clans:13,arts:17,roads:7,traits:51,nature:14,heroes:2,equipment:22,gifts:24,rites:9})){
+ for(const [name,count] of Object.entries({rules:15,clans:13,arts:18,roads:7,traits:51,nature:14,heroes:2,equipment:22,gifts:24,rites:9})){
   try{
    const pack=game.packs.get("noctis."+name),docs=await pack.getDocuments();
    const pages=docs.reduce((n,x)=>n+(x.pages?.size||0),0);
-   result.push({name,count:docs.length,pages,ok:docs.length===count&&(["equipment","heroes"].includes(name)||pages>=count)});
+   result.push({name,count:docs.length,pages,ok:docs.length===count&&(["equipment","heroes"].includes(name)||(["clans","arts"].includes(name)?docs.every(d=>d.pages?.size===1):pages>=count))});
   }catch(e){result.push({name,ok:false,error:e.message})}
  }
  console.table(result);
- if(result.every(r=>r.ok)&&result.reduce((v,r)=>v+r.pages,0)===256)ui.notifications.info("Noctis • Все 10 сборников доступны, 174 записи и 256 страниц.");
+ if(result.every(r=>r.ok)&&result.reduce((v,r)=>v+r.pages,0)===158)ui.notifications.info("Noctis • Все 10 сборников доступны, 175 записей и 158 страниц.");
  else ui.notifications.warn("Noctis • Проверьте сборники и права. Подробности в консоли.");
  return result;
 }

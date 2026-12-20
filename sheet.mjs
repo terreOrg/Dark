@@ -99,7 +99,7 @@ function gen(state){
 import {books} from "./codex.mjs";
 function guide(){
  const names={rules:"За столом",clans:"Кланы",arts:"Дисциплины",roads:"Дороги",traits:"Черты и Дополнения",nature:"Натура и Маска",gifts:"Достоинства и изъяны",rites:"Ритуалы"};
- return '<input type="search" data-search placeholder="Поиск по 150 статьям…" aria-label="Поиск">'+Object.entries(names).map(([k,label])=>title(label)+books[k].map((e,i)=>section(e.name,e.pages.map(([h,...lines])=>(e.pages.length>1?title(esc(h)):"")+lines.map(v=>"<p>"+esc(v)+"</p>").join("")).join(""),k==="rules"&&i===0)).join("")).join("");
+ return '<input type="search" data-search placeholder="Поиск по 151 статье…" aria-label="Поиск">'+Object.entries(names).map(([k,label])=>title(label)+books[k].map((e,i)=>section(e.name,e.html??e.pages.map(([h,...lines])=>(e.pages.length>1?title(esc(h)):"")+lines.map(v=>"<p>"+esc(v)+"</p>").join("")).join(""),k==="rules"&&i===0)).join("")).join("");
 }
 export function card(r){
  const {label,dice,diff,initiative,report}=r;

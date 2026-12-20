@@ -22,5 +22,5 @@ assert.equal(score([1,1,5],6,false,1).total,1);
 let a=example("agata").system;assert.equal(derive(a).init,8);assert.equal(derive(example("dietrich").system).init,4);
 assert.equal(pool(a,{a:1,b:3,mod:0}).dice,8);assert.throws(()=>pool(a,{a:1,b:29,mod:0}));
 harm(a,1);harm(a,3);assert.equal(a.injury[0],3);assert.equal(derive(a).penalty,1);
-assert.equal(books.arts.length,17);
+assert.equal(books.arts.length,18);
 console.log(count,"generated builds OK");
