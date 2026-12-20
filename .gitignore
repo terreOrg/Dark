@@ -1,0 +1,5 @@
+packs/*/LOG
+packs/*/LOG.old
+packs/*/LOCK
+.DS_Store
+node_modules/

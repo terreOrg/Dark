@@ -1,0 +1,153 @@
+{
+  "id": "noctis",
+  "title": "Noctis • Vampire: Dark Ages 20",
+  "description": "Неофициальная русская система V20 Dark Ages. Каиниты, генератор, справочник, бой и Дисциплины.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Noctis"
+    }
+  ],
+  "esmodules": [
+    "foundry.mjs"
+  ],
+  "styles": [
+    "noctis.css"
+  ],
+  "languages": [
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "path": "lang/ru.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "vampire": {}
+    },
+    "Item": {
+      "relic": {}
+    }
+  },
+  "initiative": "1d10 + @initiative",
+  "primaryTokenAttribute": "blood",
+  "secondaryTokenAttribute": "will",
+  "grid": {
+    "distance": 1,
+    "units": "м"
+  },
+  "packs": [
+    {
+      "name": "rules",
+      "label": "Noctis • I • Правила и создание",
+      "path": "packs/rules",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "clans",
+      "label": "Noctis • II • Кланы",
+      "path": "packs/clans",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "arts",
+      "label": "Noctis • III • Дисциплины",
+      "path": "packs/arts",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "roads",
+      "label": "Noctis • IV • Дороги",
+      "path": "packs/roads",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "traits",
+      "label": "Noctis • V • Черты и Дополнения",
+      "path": "packs/traits",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "nature",
+      "label": "Noctis • VI • Натура и Маска",
+      "path": "packs/nature",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "equipment",
+      "label": "Noctis • VII • Арсенал",
+      "path": "packs/equipment",
+      "type": "Item",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "heroes",
+      "label": "Noctis • VIII • Каиниты",
+      "path": "packs/heroes",
+      "type": "Actor",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "gifts",
+      "label": "Noctis • IX • Достоинства и изъяны",
+      "path": "packs/gifts",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "rites",
+      "label": "Noctis • X • Ритуалы",
+      "path": "packs/rites",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      }
+    }
+  ],
+  "url": "https://github.com/terreOrg/Dark",
+  "manifest": "https://raw.githubusercontent.com/terreOrg/Dark/main/system.json",
+  "download": "https://raw.githubusercontent.com/terreOrg/Dark/main/dist/noctis-1.0.0.zip"
+}

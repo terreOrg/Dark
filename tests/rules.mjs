@@ -1,0 +1,26 @@
+import assert from "node:assert/strict";
+import {generate,derive,score,roles,clans,roads,example,normalize,harm,pool,sum} from "../engine.mjs";
+import {books} from "../codex.mjs";
+let count=0;
+for(const clan in clans)for(const road in roads)for(const role in roles)for(const mode of ["balanced","varied"])for(let rank=0;rank<=5;rank++){
+ const {system:s,base:b,roll}=generate({clan,role,rank,road,mode});
+ const d=derive(s);
+ assert.equal(sum(b.attr),clan==="nosferatu"?23:24);
+ assert.equal(sum(b.ability),27);
+ assert.equal(sum(s.ability),30);
+ assert.equal(sum(s.disc),4);assert.equal(sum(s.bg),5);assert.equal(sum(s.virtue),10);
+ assert.deepEqual([0,1,2].map(n=>sum(b.ability.slice(n*10,n*10+10))),roles[role][2]);
+ assert.deepEqual([0,1,2].map(n=>sum(b.attr.slice(n*3,n*3+3))-3+(n===1&&clan==="nosferatu"?1:0)),roles[role][1]);
+ assert.equal((sum(s.attr)-sum(b.attr))*5+(sum(s.ability)-sum(b.ability))*2+s.will.max-b.virtue[2],15);
+ assert.ok(Math.max(...b.ability)<=3&&Math.max(...s.attr)<=5);
+ assert.equal(d.gen,12-rank);assert.equal(s.blood.value,Math.min(d.capacity,roll+s.bg[4]+s.bg[5]));assert.equal(s.path,s.virtue[0]+s.virtue[1]);assert.equal(s.attr[5]===0,clan==="nosferatu");
+ assert.equal(sum(clans[clan][1].map(i=>s.disc[i])),4);
+ count++
+}
+assert.equal(score([1,1,7]).botch,false);assert.equal(score([1,4,3]).botch,true);assert.equal(score([1,10],6,true).total,1);
+assert.equal(score([1,1,5],6,false,1).total,1);
+let a=example("agata").system;assert.equal(derive(a).init,8);assert.equal(derive(example("dietrich").system).init,4);
+assert.equal(pool(a,{a:1,b:3,mod:0}).dice,8);assert.throws(()=>pool(a,{a:1,b:29,mod:0}));
+harm(a,1);harm(a,3);assert.equal(a.injury[0],3);assert.equal(derive(a).penalty,1);
+assert.equal(books.arts.length,17);
+console.log(count,"generated builds OK");
