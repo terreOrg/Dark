@@ -92,6 +92,7 @@ for(const p of manifest.packs.filter(p=>!["arts","clans","heroes"].includes(p.na
   mkdir(src);
   for(const doc of before){
     if(p.type==="Item"){
+      console.log("Armory",doc.name);
       doc.name=term(doc.name);
     }else{
       const i=books[p.name].findIndex((_,j)=>key(p.name,j)===doc._id);

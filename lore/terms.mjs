@@ -259,6 +259,7 @@ export const glossary = Object.freeze({
   "Двуручный меч": "Greatsword",
   "Ручной топор": "Hand Axe",
   "Топор": "Axe",
+  "Мешочек родной земли": "Pouch of Native Soil",
   "Дубина": "Club",
   "Булава": "Mace",
   "Боевой молот": "War Hammer",
@@ -431,6 +432,8 @@ export const glossary = Object.freeze({
   "Успехи сверх первого": "Extra Successes"
 });
 export function term(ru){
+  if(ru==="Квиетус • Hematus")return "Quietus Hematus (Квиетус визирей)";
+  if(ru==="Квиетус • Cruscitus")return "Quietus Cruscitus (Квиетус воинов)";
   return Object.hasOwn(glossary,ru) ? glossary[ru]+" ("+ru+")" : ru;
 }
 export function heading(ru){
