@@ -85,6 +85,8 @@ function history(s,name,state){
  <div class="nx-three">${num("xp",a.xp,"Свободный опыт",0,9999)}${num("spent",a.spent,"Потраченный опыт",0,9999)}${num("maxwill",a.will.max,"Постоянная Воля",1,10)}</div>
  <p>При смене клана сохраняются изученные Дисциплины. Для перераспределения с нуля откройте генератор.</p>${section("Исходный расчёт",`<p>${esc(s.audit||"Ручное заполнение")}</p>`)}`;
 }
+// A clan illustration is a preview only. Never assign it to the user's actor.
+const clanPrint=clan=>"systems/noctis/assets/clans/ink-"+clan+".webp";
 function gen(state){
  const o=state.opts,g=state.generated,s=g?.system;
  return `<div class="nx-two nx-gen"><div>${title("Новый каинит")}
@@ -94,11 +96,11 @@ function gen(state){
  ${sel("g.road",o.road,pairs(roads),"Дорога")}<div class="nx-two">${sel("g.rank",o.rank,roman.map((r,i)=>[i,r+" • "+i+" т."]),"Поколение")}${sel("g.mode",o.mode,[["balanced","Ровно"],["varied","Случайно"]],"Распределение")}</div>
  <div class="nx-line">${btn("generate","Создать вариант","nx-main")}${btn("shuffle","Всё случайно","nx-light")}</div>
  ${title("Готовые образы")}<div class="nx-line">${btn("preset:agata","Агата · Brujah (Бруха)","nx-light")}${btn("preset:dietrich","Дитрих · Lasombra (Ласомбра)","nx-light")}</div>
- </div><div>${s?`<div class="nx-result">${g.art?`<img src="${esc(state.asset(g.art))}" alt="">`:""}${title(esc(g.name))}
+ </div><div>${s?`<div class="nx-result"><img src="${esc(g.art?state.asset(g.art):clanPrint(s.clan))}" alt="${esc(g.art?g.name:term(clans[s.clan][0]))}">${title(esc(g.name))}
  <p>${term(clans[s.clan][0])} · ${esc(term(s.concept))} · ${term("Дорога "+roads[s.road][0])}</p><p>${esc(s.bio)}</p>
  ${row("Кровь",s.blood.value+" / "+s.blood.max)}${row("Воля • Дорога",s.will.max+" • "+s.path)}
  <div class="nx-line">${btn("apply","Записать в лист","nx-main")}${btn("clone","Отдельный герой","nx-light")}</div>
- <p>${esc(s.audit)}</p>${["attr","ability","disc","bg","virtue"].map((k,i)=>section(["Атрибуты","Способности","Дисциплины","Дополнения","Добродетели"][i],s[k].map((v,j)=>v?row(labelOf(k,j,s),v):"").join(""),i===2)).join("")}</div>`:`<div class="nx-seal">✦</div>${title("Черновик")}<p>Выберите происхождение и занятие. Вариант появится здесь до записи в лист. Можно перебрать несколько судеб или взять готовый портрет с биографией.</p><p>Генератор не меняет текущего персонажа без подтверждения. Для отдельного актёра нужно право создания.</p>`}</div></div>`;
+ <p>${esc(s.audit)}</p>${["attr","ability","disc","bg","virtue"].map((k,i)=>section(["Атрибуты","Способности","Дисциплины","Дополнения","Добродетели"][i],s[k].map((v,j)=>v?row(labelOf(k,j,s),v):"").join(""),i===2)).join("")}</div>`:`<div class="nx-seal"><img src="${esc(clanPrint(o.clan))}" alt="${esc(term(clans[o.clan][0]))}"></div>${title("Черновик")}<p>Выберите происхождение и занятие. Вариант появится здесь до записи в лист. Можно перебрать несколько судеб или взять готовый портрет с биографией.</p><p>Генератор не меняет текущего персонажа без подтверждения. Для отдельного актёра нужно право создания.</p>`}</div></div>`;
 }
 import {books} from "./codex.mjs";
 function guide(){
@@ -107,7 +109,7 @@ function guide(){
 }
 export function card(r){
  const {label,dice,diff,initiative,report}=r;
- return `<article class="nx-card"><b>${esc(label)} · ${initiative?"Initiative (Инициатива)":"Difficulty (Сложность) "+diff}</b><div>${dice.map(n=>`<i class="${initiative?"":n===1?"miss":n>=diff?"win":""}">${n}</i>`).join("")}</div><strong>${initiative?"Итог "+report.total:report.botch?term("Провал"):report.total?term("Успехи")+" • "+report.total:term("Неудача")}</strong><small>${initiative?"":esc([r.special?"десятки ×2":"",r.auto?"авто +"+r.auto:"",report.ones?"единицы "+report.ones:""].filter(Boolean).join(" · "))}</small></article>`;
+ return `<article class="nx-card"><b>${esc(label)} · ${initiative?"Initiative (Инициатива)":"Difficulty (Сложность) "+diff}</b><div>${dice.map(n=>`<i title="${initiative?term('Инициатива'):n===1?'One (Единица)':n>=diff?'Success (Успех)':'Miss (Промах)'}" class="${initiative?"":n===1?"miss":n>=diff?"win":""}">${n}</i>`).join("")}</div><strong>${initiative?"Итог "+report.total:report.botch?term("Провал"):report.total?term("Успехи")+" • "+report.total:term("Неудача")}</strong><small>${initiative?"":esc([r.special?"десятки ×2":"",r.auto?"авто +"+r.auto:"",report.ones?"единицы "+report.ones:""].filter(Boolean).join(" · "))}</small></article>`;
 }
 export function attach(root,state,io){
  const {system:s,name,img,items=[],editable=true}=io.read();
@@ -277,7 +279,7 @@ export function attach(root,state,io){
 }
 
 export function equipmentEditor(root,data,commit){
- root.innerHTML=`<div class="nx-frame"><div class="nx-scroll">${title("Снаряжение")}${textField("name",data.name,"Название")}
+ root.innerHTML=`<div class="nx-frame"><div class="nx-scroll nx-equipment">${title("Снаряжение")}${textField("name",data.name,"Название")}
  ${sel("kind",data.kind,[["gear","Вещь"],["weapon","Оружие"],["armor","Доспех"]],"Категория")}
  <div class="nx-two">${num("qty",data.qty,"Количество",1,999)}${num("power",data.power,"Урон / защита",0,30)}</div>
  ${sel("skill",data.skill,[[15,"Холодное оружие"],[11,"Стрельба из лука"],[3,"Драка"]],"Навык атаки")}

@@ -30,6 +30,17 @@ async function unpack(dir,out,documentType="JournalEntry"){
 const hash=b=>createHash("sha256").update(b).digest("hex");
 fs.rmSync("assets/clans",{recursive:true,force:true});
 mkdir("assets/clans");
+// Preserve the two existing actor and token paths, including in imported copies.
+const house="artwork/house.png";
+const dims=await sharp(house).metadata();
+assert.equal(dims.width,1536);
+assert.equal(dims.height,1024);
+for(const [i,name] of ["agata","dietrich"].entries()){
+  await sharp(house).extract({left:6+i*768,top:4,width:754,height:754})
+    .toColourspace("b-w").png({compressionLevel:9}).toFile("assets/"+name+".png");
+}
+const sky=await sharp(house).extract({left:4,top:769,width:1528,height:251}).greyscale().raw().toBuffer();
+await sharp(sky,{raw:{width:1528,height:251,channels:1}}).webp({lossless:true}).toFile("assets/nocturne.webp");
 const hashes=new Set(),proof=[];
 const quadrants=["brujah","lasombra","nosferatu","gangrel","cappadocian","assamite","malkavian","ravnos","setite","toreador","tremere","tzimisce","ventrue"];
 assert.deepEqual(Object.keys(clans).sort(),[...quadrants].sort());
@@ -48,10 +59,10 @@ for(const [i,name] of quadrants.entries()){
   fs.writeFileSync("assets/clans/ink-"+name+".webp",bytes);
   const x=12+(i%5)*180+(i>9?180:0),y=12+Math.floor(i/5)*288;
   proof.push({input:await sharp(bytes).resize(168,252).png().toBuffer(),left:x,top:y});
-  proof.push({input:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="28"><text x="84" text-anchor="middle" y="19" font-family="serif" font-size="13" fill="#eedab5">'+name.toUpperCase()+'</text></svg>'),left:x,top:y+252});
+  proof.push({input:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="28"><text x="84" text-anchor="middle" y="19" font-family="serif" font-size="13" fill="#ffffff">'+name.toUpperCase()+'</text></svg>'),left:x,top:y+252});
 }
 mkdir("docs");
-await sharp({create:{width:912,height:876,channels:3,background:"#221719"}}).composite(proof).jpeg({quality:93}).toFile("docs/clans.jpg");
+await sharp({create:{width:912,height:876,channels:3,background:"#111111"}}).composite(proof).jpeg({quality:93}).toFile("docs/clans.jpg");
 assert.equal(hashes.size,13);
 const sources=new Map();
 for(const pack of ["clans","arts","lexicon"]){
@@ -138,6 +149,12 @@ const stage=tmp+"/stage",check=tmp+"/installed";
 mkdir(stage); mkdir("dist");
 for(const name of ["system.json","README.md","noctis.css","foundry.mjs","sheet.mjs","codex.mjs","engine.mjs","lang","lore","tests","assets","packs"]){
   fs.cpSync(name,stage+"/"+name,{recursive:true,filter:f=>!["clans-west.png","clans-east.png","LOCK","LOG","LOG.old"].includes(path.basename(f))});
+}
+console.log("Package assets",fs.readdirSync(stage+"/assets"));
+for(const name of fs.readdirSync(stage+"/assets",{recursive:true})){
+  if(!/\.(?:png|webp|jpe?g)$/i.test(name))continue;
+  const pixels=await sharp(stage+"/assets/"+name).toColourspace("srgb").removeAlpha().raw().toBuffer();
+  for(let i=0;i<pixels.length;i+=3)assert(pixels[i]===pixels[i+1]&&pixels[i+1]===pixels[i+2],"Colour pixel in "+name);
 }
 const absolute=path.resolve(zip);
 fs.rmSync(absolute,{force:true});

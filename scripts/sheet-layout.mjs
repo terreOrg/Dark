@@ -18,7 +18,7 @@ try {
   });
   await page.goto("https://noctis.test/");
   await page.evaluate(async()=>{
-    const {attach,makeState}=await import("/sheet.mjs");
+    const {attach,makeState,card,equipmentEditor}=await import("/sheet.mjs");
     const {generate}=await import("/engine.mjs");
     const g=generate({clan:"lasombra",role:"scribe",road:"human"});
     const state=makeState();
@@ -28,6 +28,8 @@ try {
       state.tab=n; state.generated=g; state.opts.clan="lasombra";
       attach(root,state,io);
     };
+    window.equipment=()=>equipmentEditor(root,{name:"Longbow (Длинный лук)",kind:"weapon",qty:1,power:4,skill:11,damage:"lethal",note:""},()=>{});
+    window.dice=()=>root.innerHTML=card({label:"Dexterity (Ловкость)",dice:[1,4,7,9],diff:6,report:{total:1,ones:1}});
     window.showTab(0);await document.fonts.ready;
   });
   for(const width of [400,760,1024]){
@@ -35,6 +37,7 @@ try {
     for(let i=0;i<7;i++){
       const audit=await page.evaluate(async(i)=>{
         window.showTab(i);await document.fonts.ready;
+        await Promise.all([...document.images].filter(el=>el.loading!=="lazy").map(el=>el.decode()));
         const view=document.querySelector(".nx-scroll");
         const clipped=[...view.querySelectorAll(".nx-stat")].filter(s=>s.clientWidth&&s.scrollWidth-s.clientWidth>2);
         return {overflow:view.scrollWidth-view.clientWidth,clipped:clipped.map(s=>s.innerText),text:view.innerText};
@@ -43,6 +46,7 @@ try {
       assert.equal(audit.clipped.length,0,JSON.stringify(audit.clipped));
       assert(audit.overflow<4,"overflow "+audit.overflow+"px in "+i+" at "+width);
       assert(audit.text.includes(["Dexterity","Obtenebration","Initiative","Sire","Lasombra","Disciplines","Lexicon"][i]),"Missing label on tab "+i);
+      if(i===4&&width===1024)await page.screenshot({path:"docs/generator.jpg",quality:92});
       if(i===0&&width===1024)await page.screenshot({path:"docs/character.jpg",quality:92});
     }
   }
@@ -63,6 +67,15 @@ try {
     await page.locator("[data-search]").fill(query);
     assert(await page.locator("details[open]:visible").count()>0,query);
   }
+  await page.setViewportSize({width:470,height:660});
+  await page.evaluate(()=>window.equipment());
+  assert.equal(await page.locator(".nx-equipment").count(),1);
+  assert(await page.locator(".nx-equipment").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  await page.screenshot({path:"docs/equipment.jpg",quality:92});
+  await page.evaluate(()=>window.dice());
+  assert.equal(await page.locator(".nx-card .win").count(),2);
+  assert.equal(await page.locator(".nx-card .miss").count(),1);
+  await page.locator(".nx-card").screenshot({path:"docs/roll.jpg",quality:92});
   assert.deepEqual(problems,[]);
   console.log("Bilingual sheet, all seven tabs at 3 widths and EN/RU search OK");
 } finally {await browser.close()}

@@ -18,7 +18,7 @@ try {
     .replaceAll('loading="lazy"','loading="eager"')
     .replace(/@UUID\[[^\]]+\]\{([^}]+)\}/g,'<a class="content-link">$1</a>')
   ).join("");
-  fs.writeFileSync(file,'<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><link rel="stylesheet" href="noctis.css"><style>body{margin:0;background:#24191a;padding:12px} *{box-sizing:border-box}</style><body>'+content+'</body></html>');
+  fs.writeFileSync(file,'<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><link rel="stylesheet" href="noctis.css"><style>body{margin:0;background:#151515;padding:12px} *{box-sizing:border-box}</style><body>'+content+'</body></html>');
   await page.goto(pathToFileURL(file).href);
   await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode()))});
   for(const width of [320,480,720]){

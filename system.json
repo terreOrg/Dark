@@ -2,7 +2,7 @@
   "id": "noctis",
   "title": "Noctis • Vampire: Dark Ages 20",
   "description": "Неофициальная русская система V20 Dark Ages. Каиниты, генератор, справочник, бой, Дисциплины и английско-русский словарь с произношением.",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
@@ -159,5 +159,5 @@
   ],
   "url": "https://github.com/terreOrg/Dark",
   "manifest": "https://raw.githubusercontent.com/terreOrg/Dark/main/system.json",
-  "download": "https://raw.githubusercontent.com/terreOrg/Dark/main/dist/noctis-1.4.0.zip"
+  "download": "https://raw.githubusercontent.com/terreOrg/Dark/main/dist/noctis-1.5.0.zip"
 }

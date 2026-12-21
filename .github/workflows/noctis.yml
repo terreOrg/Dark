@@ -36,15 +36,33 @@ jobs:
         run: node scripts/layout.mjs
       - name: Check character tabs and bilingual search
         run: node scripts/sheet-layout.mjs
+      - name: Preserve packed LevelDB files
+        run: tar -cf "$RUNNER_TEMP/package.tar" docs/roll.jpg docs/generator.jpg docs/equipment.jpg docs/character.jpg docs/lasombra.jpg docs/obtenebration.jpg docs/clans.jpg docs/lexicon.jpg assets/agata.png assets/dietrich.png assets/nocturne.webp assets/clans packs dist/noctis-1.5.0.zip dist/noctis-1.5.0.zip.json
       - uses: actions/upload-artifact@v4
         with:
           name: verified-package
-          path: |
-            dist/noctis-*.zip
-            dist/noctis-*.zip.json
-            docs/clans.jpg
-            docs/lexicon.jpg
-            docs/character.jpg
-            docs/lasombra.jpg
-            docs/obtenebration.jpg
+          path: ${{ runner.temp }}/package.tar
           retention-days: 7
+  package:
+    needs: verify
+    if: github.ref == 'refs/heads/ink-1.5' && startsWith(github.event.head_commit.message, 'Package Noctis')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-package
+          path: ${{ runner.temp }}
+      - name: Record verified assets on the release branch
+        run: |
+          rm -rf packs assets/clans
+          tar -xf "$RUNNER_TEMP/package.tar"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- docs packs assets dist/noctis-1.5.0.zip dist/noctis-1.5.0.zip.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish validated 1.5.0 compendiums, ink plates, previews and ZIP"
+          git push origin HEAD:refs/heads/ink-1.5
