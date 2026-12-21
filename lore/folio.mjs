@@ -33,7 +33,7 @@ function clan(i,interactive){
 }
 function art(i,interactive){
  const name=names[i],d=traditions[name];
- const links=kin.flatMap(([,c],k)=>c[1].includes(i)||k===5&&[0,7,17].includes(i)?[tag("clans",k,clanName(k),interactive)]:[]);
+ const links=kin.flatMap(([,c],k)=>c[1].includes(i)||k===5&&[0,7,14,17].includes(i)?[tag("clans",k,clanName(k)+(k===5?({0:" · воины и чародеи",7:" · воины",17:" · воины",14:" · чародеи",3:" · визири и чародеи"}[i]??" · визири"):""),interactive)]:[]);
  let body=heading("Liber III  ·   "+english[i],name,banners[i])+'<div class="nx-lead">'+par(d.lead)+'</div>';
  body+='<div class="nx-kin"><strong>Кланы</strong> '+links.join(" · ")+'</div>';
  body+=part("Применение",d.practice)+par(d.limit);
