@@ -2,7 +2,6 @@ import {term,ruleText} from "./terms.mjs";
 import {lineages} from "./clans.mjs";
 import {traditions} from "./arts.mjs";
 import {clans, discs} from "../engine.mjs";
-import {levels} from "./levels.mjs";
 
 const names=[...discs,"Квиетус • Cruscitus"];
 const kin=Object.entries(clans);
@@ -31,17 +30,28 @@ function clan(i,interactive){
  }
  return shell(body+part("Дороги",d.road)+part("На пороге ночи",d.hook));
 }
+function source(page) {
+ const range=page.replace("-", "–");
+ return '<a class="nx-book-page" href="#noctis-da20-'+page+'" title="Vampire 20th Anniversary Edition — The Dark Ages · Открыть в своём EPUB">DA20 · с. '+range+'</a>';
+}
 function art(i,interactive){
  const name=names[i],d=traditions[name];
  const links=kin.flatMap(([,c],k)=>c[1].includes(i)||k===5&&[0,7,14,17].includes(i)?[tag("clans",k,term(clanName(k))+(k===5?({0:" · воины и чародеи",7:" · воины",17:" · воины",14:" · чародеи",3:" · визири и чародеи"}[i]??" · визири"):""),interactive)]:[]);
- let body=heading("Liber III  ·   "+term("Дисциплины"),term(name),i===10?term(banners[i]):i===14?"Potestas Vitae (Путь крови)":banners[i])+'<div class="nx-lead">'+par(d.lead)+'</div>';
+ let body=heading("Liber III  ·   "+term("Дисциплины"),term(name),i===10?term(banners[i]):i===14?"Potestas Vitae (Власть над кровью)":banners[i])+'<div class="nx-lead">'+par(d.lead)+'</div>';
  body+='<div class="nx-kin"><strong>Clans (Кланы)</strong> '+links.join(" · ")+'</div>';
- body+=part("Применение",d.practice)+par(d.limit);
+ body+='<div class="nx-book-ref"><cite>Vampire 20th Anniversary Edition: The Dark Ages</cite> · Chapter Five: Gifts of the Blood (Дары крови) · '+source(d.page)+'</div>';
+ body+=part("Применение",ruleText(d.practice));
+ if(i===14||i===10)body+=par("Blood Sorcery (Кровавая магия) · "+source("271"));
+ if(i===16)body+=par("Quietus (Квиетус) · "+source("244"));
  if(i>=16)body+=par("Другая ветвь · "+tag("arts",33-i,term(names[33-i]),interactive));
- body+='<div class="nx-rubric nx-ladder">Ступени I — V</div>';
- levels[i].forEach((line,j)=>{
-  const [title,rule]=line.split("|");
-  body+='<div class="nx-rank"><h3><span class="nx-pips">'+dots(j+1)+'</span> '+term(title)+'</h3>'+par(ruleText(rule))+'<p class="nx-use"><em>'+d.uses[j]+'</em></p></div>';
+ const cumulative=[0,1,5].includes(i);
+ body+='<div class="nx-rubric nx-ladder">'+(cumulative?"Ratings (Рейтинги)":"Powers (Способности)")+' · I — V</div>';
+ if(cumulative)body+=par("Каждая строка показывает весь эффект указанного рейтинга. Прибавки разных строк не суммируются.");
+ d.powers.forEach(({name:title,page,effect,system},j)=>{
+  const label=cumulative?term(name)+" "+(j+1):term(title);
+  body+='<div class="nx-rank"><h3><span class="nx-pips">'+dots(j+1)+'</span> '+label+'</h3>'+par(effect)
+    +'<p class="nx-use"><strong>System (Механика)</strong> · '+ruleText(system)+'</p>'
+    +'<div class="nx-page-ref">'+source(page)+'</div></div>';
  });
  return shell(body);
 }

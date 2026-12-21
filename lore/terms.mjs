@@ -344,7 +344,7 @@ export const glossary = Object.freeze({
   "Вторжение в разум": "Invade the Mind",
   "Полёт духа": "Soul’s Flight",
   "Приказ": "Command",
-  "Внушение": "Subjugation",
+  "Внушение": "Mesmerize",
   "Забывчивый разум": "The Forgetful Mind",
   "Обработка": "Conditioning",
   "Одержимость": "Possession",

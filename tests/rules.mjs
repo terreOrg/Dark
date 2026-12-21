@@ -33,9 +33,31 @@ assert.equal(ruleText("Ловкость + Драка"),"Dexterity (Ловкос�
 for(const [i,group] of levels.entries())for(const item of group){
   const ru=item.split("|")[0];
   assert.notEqual(term(ru),ru);
-  assert(books.arts[i].html.includes(term(ru)));
+  if(![0,1,5].includes(i))assert(books.arts[i].html.includes(term(ru)));
 }
 for(const list of Object.values(books))for(const entry of list){
   assert(/[a-z]/i.test(entry.name) && entry.name.includes("("),entry.name);
   assert(!entry.name.includes("undefined"));
 }
+
+import {traditions} from "../lore/arts.mjs";
+assert.equal(Object.keys(traditions).length,18);
+assert.equal(term("Внушение"),"Mesmerize (Внушение)");
+for(const [i,d] of Object.values(traditions).entries()){
+ const entry=books.arts[i];
+ assert.equal(d.powers.length,5);
+ assert.equal(entry.pages.length,1);
+ for(const html of [entry.pages[0][1],entry.html]){
+  assert(html.includes('Gifts of the Blood'));
+  assert(html.includes(d.lead));
+  assert.equal((html.match(/class="nx-rank"/g)||[]).length,5);
+  assert.equal((html.match(/System \(Механика\)/g)||[]).length,5);
+  for(const power of d.powers){
+   assert(power.effect.length>50 && power.system.length>45,power.name);
+   assert(html.includes(power.effect) && html.includes(ruleText(power.system)),power.name);
+   assert(html.includes('href="#noctis-da20-'+power.page+'"'));
+   assert(/^\d{3}(-\d{3})?$/.test(power.page));
+  }
+ }
+}
+console.log("18 DA20 articles • 90 effects, rules and page links");
