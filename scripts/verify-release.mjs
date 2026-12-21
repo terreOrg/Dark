@@ -20,15 +20,23 @@ for(const filename of fs.readdirSync(root,{recursive:true})){
   if(!fs.statSync(file).isFile())continue;
   assert(fs.readFileSync(file).equals(fs.readFileSync(filename)),filename+" differs between GitHub and ZIP");
 }
-for(const name of ["arts","clans"]){
+for(const {name,type} of manifest.packs){
   const dir=scratch+"/"+name;
-  await extractPack(root+"/packs/"+name,dir,{documentType:"JournalEntry"});
+  await extractPack(root+"/packs/"+name,dir,{documentType:type});
   const data=fs.readdirSync(dir).filter(f=>f.endsWith(".json")).map(f=>JSON.parse(fs.readFileSync(dir+"/"+f)));
+  assert.equal(data.length,report.packs[name]);
+  if(name==="heroes")continue;
+  for(const d of data) assert(/[a-z]/i.test(d.name) && d.name.includes("("),d.name);
+  if(name==="equipment")continue;
   assert.equal(data.length,books[name].length);
   for(const entry of books[name]){
     const doc=data.find(d=>d.name===entry.name);
-    assert.equal(doc.pages.length,1);
-    assert.equal(doc.pages[0].text.content,entry.pages[0][1]);
+    assert(doc,"Missing "+entry.name);
+    assert.deepEqual(doc.pages.map(p=>p.name),entry.pages.map(p=>p[0]));
+    if(name==="arts"||name==="clans"){
+      assert.equal(doc.pages.length,1);
+      assert.equal(doc.pages[0].text.content,entry.pages[0][1]);
+    }
   }
 }
 console.log("Distribution verified",manifest.version,report.sha256);
