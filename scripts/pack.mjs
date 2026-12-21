@@ -40,7 +40,8 @@ for(const [i,name] of quadrants.entries()){
     const w=Math.floor(width/2),h=Math.floor(height/2);
     picture.extract({left:w*(i%2)+9,top:h*(i%4>>1)+10,width:w-18,height:h-20});
   }
-  const bytes=await picture.resize(480,720,{fit:"fill"}).greyscale().webp({quality:93}).toBuffer();
+  const mono=await picture.resize(480,720,{fit:"fill"}).greyscale().raw().toBuffer();
+  const bytes=await sharp(mono,{raw:{width:480,height:720,channels:1}}).webp({lossless:true}).toBuffer();
   hashes.add(hash(bytes));
   const pixels=await sharp(bytes).removeAlpha().raw().toBuffer();
   for(let j=0;j<pixels.length;j+=3)assert(pixels[j]===pixels[j+1]&&pixels[j]===pixels[j+2],name);
