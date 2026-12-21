@@ -143,6 +143,7 @@ export const glossary = Object.freeze({
   "Занятие": "Occupation",
   "Проявление проклятия": "Clan Curse",
   "Специализации и области": "Specialties",
+  "Применение": "Use",
   "Пути, ритуалы и силы": "Paths, Rituals & Powers",
   "Имущество и убежище": "Equipment & Haven",
   "Постоянная Воля": "Permanent Willpower",

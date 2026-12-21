@@ -31,17 +31,37 @@ jobs:
         run: node scripts/verify-release.mjs
       - name: Build and verify the installable system
         run: node scripts/pack.mjs
-      - name: Check 31 folios at three viewport sizes
+      - name: Check 31 folios, page viewer and responsive layouts
         run: node scripts/layout.mjs
       - name: Check character tabs and bilingual search
         run: node scripts/sheet-layout.mjs
+      - name: Preserve packed LevelDB files
+        run: tar -cf "$RUNNER_TEMP/package.tar" docs/character.jpg docs/lasombra.jpg docs/obtenebration.jpg packs dist/noctis-1.3.0.zip dist/noctis-1.3.0.zip.json
       - uses: actions/upload-artifact@v4
         with:
           name: verified-package
-          path: |
-            dist/noctis-*.zip
-            dist/noctis-*.zip.json
-            docs/character.jpg
-            docs/lasombra.jpg
-            docs/obtenebration.jpg
+          path: ${{ runner.temp }}/package.tar
           retention-days: 7
+  package:
+    needs: verify
+    if: github.ref == 'refs/heads/book-disciplines-1.3' && startsWith(github.event.head_commit.message, 'Package Noctis')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-package
+          path: ${{ runner.temp }}
+      - name: Record verified assets on the release branch
+        run: |
+          rm -rf packs
+          tar -xf "$RUNNER_TEMP/package.tar"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- docs packs dist/noctis-1.3.0.zip dist/noctis-1.3.0.zip.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish validated 1.3.0 compendiums, screenshots and ZIP"
+          git push origin HEAD:refs/heads/book-disciplines-1.3
