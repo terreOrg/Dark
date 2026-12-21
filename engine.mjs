@@ -1,3 +1,4 @@
+import {term} from "./lore/terms.mjs";
 // V20 Dark Ages. Данные и расчёты без зависимостей от браузера или Foundry.
 export const id="noctis";
 export const attrs=["Сила","Ловкость","Выносливость","Харизма","Манипулирование","Внешность","Восприятие","Интеллект","Смекалка"];
@@ -82,7 +83,7 @@ export function pool(s,p){
  if(wounds)dice-=d.penalty;
  if(untaught&&b>=10)diff++;
  const special=spec&&(s.attr[a]>=4||s.ability[b]>=4);
- return {dice,diff,special,auto:0,label:[attrs[a],skills[b]].filter(Boolean).join(" + ")||"Свободный бросок"};
+ return {dice,diff,special,auto:0,label:[attrs[a],skills[b]].filter(Boolean).map(term).join(" + ")||term("Свободный бросок")};
 }
 export function weaken(s,n){return n>0&&s.clan==="tzimisce"?Math.max(1,Math.floor(n/2**s.days)):n}
 export const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
@@ -95,7 +96,7 @@ const fill=(a,indices,count,cap,random)=>{
   const ix=random?pick(ok.slice(0,Math.min(3,ok.length))):ok[i%ok.length];a[ix]++;
  }
 };
-export const labelOf=(key,i,s)=>({attr:attrs,ability:skills,bg:backgrounds,disc:discs,virtue:[...roads[s.road].slice(1,3),"Мужество"]})[key][i];
+export const labelOf=(key,i,s)=>term(({attr:attrs,ability:skills,bg:backgrounds,disc:discs,virtue:[...roads[s.road].slice(1,3),"Мужество"]})[key][i]);
 export function generate(opts={}){
  const {clan="brujah",role="guard",road="human",rank=2,sex="random",mode="balanced"}=opts;
  const s=defaults(),r=roles[role],c=clans[clan],random=mode==="varied";

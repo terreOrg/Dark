@@ -84,7 +84,7 @@ Hooks.once("init",()=>{
  CONFIG.Actor.dataModels.vampire=Vampire;
  CONFIG.Item.dataModels.relic=Equipment;
  CONFIG.Combat.initiative={formula:"1d10 + @initiative",decimals:0};
- for(const [doc,sheet,type,label] of [[D.Actor,Codex,"vampire","Noctis • Каинит"],[D.Item,Relic,"relic","Noctis • Снаряжение"]]){
+ for(const [doc,sheet,type,label] of [[D.Actor,Codex,"vampire","Noctis • Cainite (Каинит)"],[D.Item,Relic,"relic","Noctis • Equipment (Снаряжение)"]]){
   A.apps.DocumentSheetConfig.registerSheet(doc,id,sheet,{types:[type],label,makeDefault:true});
  }
  game.noctis={check:checkPacks,generate:opts=>create(generate(opts)),example:key=>create(example(key)),derive};

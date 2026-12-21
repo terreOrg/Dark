@@ -138,3 +138,31 @@
   .nx-journal.nx-folio .nx-pips {display:block}
   .nx-journal.nx-folio p {font-size:16px}
 }
+
+/* Two-language labels in Noctis 1.2 */
+.nx-sheet .nx-stat .nx-link{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;padding-block:2px;line-height:1.15}
+.nx-sheet .nx-stat .nx-en{display:block;font:600 14px/1.26 NxText,sans-serif}
+.nx-sheet .nx-stat .nx-ru{display:block;font:italic 14px/1.2 Georgia,serif;color:#714a31;margin-top:1px}
+.nx-sheet .nx-stat .nx-dots{align-self:center}
+.nx-sheet .nx-meta,.nx-sheet .nx-head .nx-name span{overflow-wrap:anywhere;white-space:normal}
+.nx-sheet .nx-line button,.nx-sheet .nx-row span,.nx-sheet summary,.nx-sheet .nx-pick button{white-space:normal;overflow-wrap:anywhere;height:auto}
+.nx-sheet .nx-head,.nx-sheet nav{flex-shrink:0}
+.nx-sheet nav{flex-wrap:wrap;overflow:visible}
+.nx-sheet nav button{flex:1 1 124px;padding:8px 7px;white-space:normal;line-height:1.12;font-size:16px}
+.nx-sheet .nx-track b{font:600 13px/1.18 NxText,sans-serif}
+.nx-sheet .nx-track span{flex:none}
+.nx-sheet .nx-pick{grid-template-columns:repeat(2,minmax(0,1.8fr)) minmax(74px,.8fr) minmax(90px,1fr) minmax(96px,.85fr)}
+.nx-sheet .nx-pick label{overflow-wrap:anywhere}
+.nx-sheet .nx-three h3{display:block;line-height:1.17}
+.nx-sheet .nx-three h3:before,.nx-sheet .nx-three h3:after{display:none}
+.nx-sheet .nx-three h3{border-bottom:1px solid #aa814b66;padding-bottom:4px}
+.nx-folio .nx-gift,.nx-folio .nx-kin,.nx-folio .nx-rank,.nx-folio .nx-rank h3,.nx-folio a.content-link{overflow-wrap:anywhere;white-space:normal}
+.nx-journal.nx-folio h2{font-size:clamp(28px,6.6cqi,46px);text-wrap:balance}
+.nx-journal.nx-folio h3{font-size:clamp(22px,4.6cqi,29px);line-height:1.12}
+.nx-journal.nx-folio .nx-rank h3{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:baseline;gap:6px}
+.nx-journal.nx-folio .nx-pips{font-size:15px}
+.nx-card{overflow-wrap:anywhere}
+@container noctis-folio (max-width:420px){.nx-journal.nx-folio .nx-rank h3{display:block}}
+@container(max-width:890px){.nx-sheet .nx-pick{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-sheet .nx-pick button{grid-column:1/-1}.nx-sheet .nx-three{grid-template-columns:1fr 1fr}.nx-sheet .nx-three>div:last-child{grid-column:1/-1}}
+@container(max-width:680px){.nx-sheet .nx-three{grid-template-columns:1fr}.nx-sheet .nx-res{grid-template-columns:1fr 1fr}.nx-sheet .nx-dots button{width:16px}.nx-sheet nav button{font-size:14px;flex-basis:30%}}
+@container(max-width:460px){.nx-sheet .nx-res{grid-template-columns:1fr}.nx-sheet .nx-pick label:nth-child(-n+2){grid-column:1/-1}.nx-sheet .nx-track>div{gap:4px}.nx-sheet .nx-head{padding:9px 13px}.nx-sheet .nx-roller{padding-inline:7px}.nx-sheet .nx-stat .nx-ru{font-size:13px}.nx-sheet .nx-line label{flex-basis:100%}}

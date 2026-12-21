@@ -259,7 +259,7 @@ export const glossary = Object.freeze({
   "Двуручный меч": "Greatsword",
   "Ручной топор": "Hand Axe",
   "Топор": "Axe",
-  "Боевая булава": "War Mace",
+  "Дубина": "Club",
   "Булава": "Mace",
   "Боевой молот": "War Hammer",
   "Посох": "Staff",
