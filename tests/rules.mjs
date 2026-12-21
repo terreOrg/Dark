@@ -74,3 +74,19 @@ for (const [i,doc] of books.arts.entries()){
  const refs=Array.from(doc.html.matchAll(/class="nx-page-ref"><a [^>]+href="#noctis-da20-([0-9-]+)"/g),m=>m[1]);
  assert.equal(refs.join(" "),pageSets[i],doc.name);
 }
+
+import {lexicon,search,loreCount} from "../lore/lexicon.mjs";
+import {glossary as labels} from "../lore/terms.mjs";
+assert.equal(lexicon.length,651);
+assert.equal(loreCount,254);
+assert.equal(books.lexicon.length,lexicon.length);
+for(const en of Object.values(labels))assert(lexicon.some(e=>e.en===en),en);
+for(const e of lexicon){
+  assert(e.ru&&/[а-яё]/i.test(e.ru),e.en);
+  assert(e.sound&&/[ё́]/u.test(e.sound)&&!/[a-z]/i.test(e.sound),e.en+" "+e.sound);
+}
+for(const [query,en] of [["Rotschreck","Rötschreck"],["ретшрэк","Rötschreck"],["Blood Bond","Blood Bond"],["сайэр","Sire"],["Цимисхи","Tzimisce"],["витэ","Vitae"],["Childer","Childer"],["квиетус воинов","Quietus Cruscitus"]]){
+  assert.equal(search(query)[0]?.en,en,query);
+}
+assert.equal(lexicon.filter(e=>e.ref).length,121);
+console.log("Verified",lexicon.length,"words and",loreCount,"lore entries");

@@ -1,3 +1,4 @@
+import {lexiconView,filterLexicon} from "./lore/lexicon.mjs";
 import {term,ruleText} from "./lore/terms.mjs";
 import {attrs,skills,clans,roads,roles,discs,backgrounds,generate,derive,example,clamp,score,normalize,harm,pool,weaken,lore,powers,healthNames,labelOf} from "./engine.mjs";
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -10,7 +11,7 @@ const title=t=>`<h3>${term(t)}</h3>`;
 const section=(label,content,opened=false)=>`<details ${opened?"open":""}><summary>${esc(term(label))}</summary><div>${content}</div></details>`;
 const numberList=(min,max)=>Array.from({length:max-min+1},(_,i)=>[i+min,String(i+min)]);
 const textField=(key,v,label,big=false)=>`<label>${term(label)}${big?`<textarea rows="4" data-edit="${key}">${esc(v)}</textarea>`:`<input type="text" data-edit="${key}" value="${esc(v)}">`}</label>`;
-const tabs=["Лист","Кровь","Бой","История","Генератор","Правила"];
+const tabs=["Лист","Кровь","Бой","История","Генератор","Правила","Lexicon (Словарь)"];
 // Keep the two languages together without competing with the rating pips.
 const statLabel=label=>esc(label).replace(/^(.*?) (\(.+\))$/,'<span class="nx-en">$1</span> <span class="nx-ru">$2</span>');
 const roman=["XII","XI","X","IX","VIII","VII"];
@@ -117,7 +118,7 @@ export function attach(root,state,io){
   attach(root,state,io);root.querySelector(".nx-scroll").scrollTop=top;
  };
  const flash=msg=>{state.issue=msg;const box=root.querySelector(".nx-msg");if(box)box.textContent=msg;};
- const pages=[()=>main(s,state),()=>blood(s,state),()=>combat(s,state,items),()=>history(s,name,state),()=>gen(state),guide];
+ const pages=[()=>main(s,state),()=>blood(s,state),()=>combat(s,state,items),()=>history(s,name,state),()=>gen(state),guide,lexiconView];
  const last=state.log[0];
  root.innerHTML=`<div class="nx-frame"><header class="nx-head"><button type="button" class="nx-face" data-do="portrait" title="Поменять портрет"><img src="${esc(img)}" alt="Портрет"></button>
  <div class="nx-name"><small>V A M P I R E　 ✦　 D A R K　 A G E S</small>
@@ -130,6 +131,8 @@ export function attach(root,state,io){
  <div class="nx-scroll">${pages[t]()}</div>
  <footer><span>✦　NOCTIS　 /　 DA20</span>${btn("log",last?esc(last.label)+" · "+(last.report.botch?"Провал":last.initiative?last.report.total:last.report.total+" усп.")+"　⌃":"История бросков　⌃","nx-logbtn")}</footer>
  ${state.showLog?`<div class="nx-log">${btn("log","Закрыть","nx-light")}${state.log.map(card).join("")||"<p>Здесь появятся последние броски этого листа.</p>"}</div>`:""}</div>`;
+ const nav=root.querySelector("nav"),active=nav.querySelector(".active");
+ if(active)nav.scrollLeft=Math.max(0,active.offsetLeft-nav.offsetLeft-(nav.clientWidth-active.offsetWidth)/2);
  const change=async patch=>{await io.save(patch);};
  const save=()=>change({system:normalize(s)});
  const spend=(key,n)=>{if(s[key].value<n)throw Error(key==="will"?"Недостаточно Воли":"Недостаточно крови");s[key].value-=n};
@@ -171,6 +174,7 @@ export function attach(root,state,io){
     }catch{}
    }
   }
+  if(el.hasAttribute("data-lex-search"))return filterLexicon(root);
   if(el.hasAttribute("data-search")){
    const q=el.value.toLowerCase().trim();
    root.querySelectorAll("details").forEach((a,i)=>{a.hidden=!a.textContent.toLowerCase().includes(q);a.open=q?!a.hidden:i===0});
@@ -178,6 +182,7 @@ export function attach(root,state,io){
   else if(k)draft()[k]=el.value;
  };
  root.onchange=async e=>{
+  if(e.target.hasAttribute("data-lex-topic"))return filterLexicon(root);
   const el=e.target,k=el.dataset.choice;if(!k)return;
   try{
    const v=el.type==="checkbox"?el.checked:el.type==="number"?clamp(el.value,+el.min,+el.max):el.value;

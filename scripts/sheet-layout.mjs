@@ -32,7 +32,7 @@ try {
   });
   for(const width of [400,760,1024]){
     await page.setViewportSize({width,height:960});
-    for(let i=0;i<6;i++){
+    for(let i=0;i<7;i++){
       const audit=await page.evaluate(async(i)=>{
         window.showTab(i);await document.fonts.ready;
         const view=document.querySelector(".nx-scroll");
@@ -42,14 +42,27 @@ try {
       assert(!audit.text.includes("undefined"));
       assert.equal(audit.clipped.length,0,JSON.stringify(audit.clipped));
       assert(audit.overflow<4,"overflow "+audit.overflow+"px in "+i+" at "+width);
-      assert(audit.text.includes(["Dexterity","Obtenebration","Initiative","Sire","Lasombra","Disciplines"][i]),"Missing label on tab "+i);
+      assert(audit.text.includes(["Dexterity","Obtenebration","Initiative","Sire","Lasombra","Disciplines","Lexicon"][i]),"Missing label on tab "+i);
       if(i===0&&width===1024)await page.screenshot({path:"docs/character.jpg",quality:92});
     }
   }
+  const search=page.locator("[data-lex-search]");
+  for(const q of ["Diablerie","диаблери","диаблэри","диа́блэри","ДИАБЛЕРИ"]){
+    await search.fill(q);
+    assert.equal(await page.locator(".nx-entry strong").first().innerText(),"Diablerie");
+  }
+  await search.fill("несуществующийтермин");
+  assert.equal(await page.locator(".nx-entry").count(),0);
+  await search.fill("");
+  await page.locator("[data-lex-topic]").selectOption({label:"Powers (Способности)"});
+  assert.equal(await page.locator(".nx-entry").count(),90);
+  await page.locator("[data-lex-topic]").selectOption({label:"Hunger & Bonds (Голод и узы)"});
+  await page.screenshot({path:"docs/lexicon.jpg",quality:92});
+  await page.evaluate(()=>window.showTab(5));
   for(const query of ["Shadow Play","Игра теней","Lasombra","Ласомбра"]){
     await page.locator("[data-search]").fill(query);
     assert(await page.locator("details[open]:visible").count()>0,query);
   }
   assert.deepEqual(problems,[]);
-  console.log("Bilingual sheet, all six tabs at 3 widths and EN/RU search OK");
+  console.log("Bilingual sheet, all seven tabs at 3 widths and EN/RU search OK");
 } finally {await browser.close()}

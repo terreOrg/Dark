@@ -33,7 +33,7 @@ for(const {name,type} of manifest.packs){
     const doc=data.find(d=>d.name===entry.name);
     assert(doc,"Missing "+entry.name);
     assert.deepEqual(doc.pages.map(p=>p.name),entry.pages.map(p=>p[0]));
-    if(name==="arts"||name==="clans"){
+    if(name==="arts"||name==="clans"||name==="lexicon"){
       assert.equal(doc.pages.length,1);
       assert.equal(doc.pages[0].text.content,entry.pages[0][1]);
     }

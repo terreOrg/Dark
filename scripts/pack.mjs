@@ -54,19 +54,24 @@ mkdir("docs");
 await sharp({create:{width:912,height:876,channels:3,background:"#221719"}}).composite(proof).jpeg({quality:93}).toFile("docs/clans.jpg");
 assert.equal(hashes.size,13);
 const sources=new Map();
-for(const pack of ["clans","arts"]){
-  const before=await unpack("packs/"+pack,"original-"+pack);
+for(const pack of ["clans","arts","lexicon"]){
+  const before=pack==="lexicon"?[]:await unpack("packs/"+pack,"original-"+pack);
   const documents=books[pack];
-  assert.equal(documents.length,pack==="clans"?13:18);
+  if(pack!=="lexicon")assert.equal(documents.length,pack==="clans"?13:18);
   const src=tmp+"/src-"+pack;
   mkdir(src);
   for(const [i,e] of documents.entries()){
-    const _id=key(pack,i),id=pageKey(pack,i),content=e.pages[0][1];
+    const stable=kind=>hash("lexicon/"+kind+"/"+e.name.split(" (")[0]).slice(0,16);
+    const _id=pack==="lexicon"?stable("entry"):key(pack,i);
+    const id=pack==="lexicon"?stable("page"):pageKey(pack,i),content=e.pages[0][1];
+    assert(!sources.has(pack+"."+_id),e.name);
     assert.equal(e.pages.length,1);
     assert(!content.includes("undefined"));
     if(pack==="arts"){
       assert.equal((content.match(/class="nx-rank"/g)||[]).length,5);
       for(let j=1;j<=5;j++)assert(content.includes("●".repeat(j)+"○".repeat(5-j)));
+    }else if(pack==="lexicon"){
+      assert(content.includes("nx-sound"));
     }else{
       assert(content.includes("Слабость"));
       assert(content.includes("Клановые Дисциплины"));
@@ -95,7 +100,7 @@ for(const pack of ["clans","arts"]){
 
 // Rebuild all remaining journals with the same IDs and sorting. Preserve cross-references.
 const bilingual=s=>/^[^А-Яа-яЁё]*[A-Za-z][^А-Яа-яЁё]*\([^)]*[А-Яа-яЁё]/u.test(s);
-for(const p of manifest.packs.filter(p=>!["arts","clans","heroes"].includes(p.name))){
+for(const p of manifest.packs.filter(p=>!["arts","clans","heroes","lexicon"].includes(p.name))){
   const before=await unpack(p.path,"original-"+p.name,p.type);
   const src=tmp+"/src-"+p.name;
   mkdir(src);
@@ -155,7 +160,7 @@ for(const p of manifest.packs){
       assert(bilingual(d.name),d.name);
       if(d.pages)assert.deepEqual(d.pages.map(q=>q._id),expected.pages.map(q=>q._id));
     }
-    if(["clans","arts"].includes(p.name)){
+    if(["clans","arts","lexicon"].includes(p.name)){
       const source=sources.get(p.name+"."+d._id);
       assert.equal(d.pages.length,1);
       assert.equal(d.pages[0].text.content,source.pages[0].text.content);
@@ -166,7 +171,8 @@ for(const p of manifest.packs){
     }
   }
 }
-assert.equal(sources.size,173);assert.equal(docs,175);assert.equal(pages,158);assert(links>=80);
+const words=books.lexicon.length;
+assert.equal(sources.size,173+words);assert.equal(docs,175+words);assert.equal(pages,158+words);assert(links>=80);
 Object.assign(report,{bilingualEntries:sources.size,docs,pages,links,portraits:hashes.size,levels:books.arts.length*5});
 fs.writeFileSync(zip+".json",JSON.stringify(report,null,2)+"\n");
 console.log(report);

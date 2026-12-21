@@ -1,7 +1,8 @@
 import {heading,ruleText,term} from "./lore/terms.mjs";
 import {clans,roads,discs,backgrounds,attrs,skills,powers,lore} from "./engine.mjs";
 import {folios} from "./lore/folio.mjs";
-export const books={};
+import {lexiconBooks} from "./lore/lexicon.mjs";
+export const books={lexicon:lexiconBooks};
 const page=(title,...paragraphs)=>[heading(title),...paragraphs.map(ruleText)];
 const add=(pack,name,...pages)=>(books[pack]??=[]).push({name:heading(name),pages});
 books.clans=folios("clans");
