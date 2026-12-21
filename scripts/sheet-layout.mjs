@@ -19,13 +19,14 @@ try {
   await page.goto("https://noctis.test/");
   await page.evaluate(async()=>{
     const {attach,makeState,card,equipmentEditor}=await import("/sheet.mjs");
-    const {generate}=await import("/engine.mjs");
-    const g=generate({clan:"lasombra",role:"scribe",road:"human"});
+    const {generate,example}=await import("/engine.mjs");
+    const g=example("dietrich");
+    const candidate=generate({clan:"lasombra",role:"guard",road:"human"});
     const state=makeState();
     const root=document.querySelector("main");
     const io={read:()=>({...g,img:"/assets/dietrich.png"}),asset:key=>"/assets/"+key+".png"};
     window.showTab=n=>{
-      state.tab=n; state.generated=g; state.opts.clan="lasombra";
+      state.tab=n; state.generated=candidate; state.opts.clan="lasombra";
       attach(root,state,io);
     };
     window.equipment=()=>equipmentEditor(root,{name:"Longbow (Длинный лук)",kind:"weapon",qty:1,power:4,skill:11,damage:"lethal",note:""},()=>{});

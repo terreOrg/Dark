@@ -150,8 +150,16 @@ mkdir(stage); mkdir("dist");
 for(const name of ["system.json","README.md","noctis.css","foundry.mjs","sheet.mjs","codex.mjs","engine.mjs","lang","lore","tests","assets","packs"]){
   fs.cpSync(name,stage+"/"+name,{recursive:true,filter:f=>!["clans-west.png","clans-east.png","LOCK","LOG","LOG.old"].includes(path.basename(f))});
 }
-console.log("Package assets",fs.readdirSync(stage+"/assets"));
+// Theme source colours and vector assets must be neutral too, including token fallbacks.
+function assertPalette(file){
+  for(const [,value] of fs.readFileSync(file,"utf8").matchAll(/#([a-f0-9]{3,8})\b/gi)){
+    const c=value.length<=4?value.split(""):value.match(/../g);
+    assert(c[0]===c[1]&&c[1]===c[2],"Colour #"+value+" in "+file);
+  }
+}
+assertPalette(stage+"/noctis.css");
 for(const name of fs.readdirSync(stage+"/assets",{recursive:true})){
+  if(name.endsWith(".svg"))assertPalette(stage+"/assets/"+name);
   if(!/\.(?:png|webp|jpe?g)$/i.test(name))continue;
   const pixels=await sharp(stage+"/assets/"+name).toColourspace("srgb").removeAlpha().raw().toBuffer();
   for(let i=0;i<pixels.length;i+=3)assert(pixels[i]===pixels[i+1]&&pixels[i+1]===pixels[i+2],"Colour pixel in "+name);

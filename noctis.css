@@ -18,7 +18,7 @@
 .nx-sheet button{cursor:pointer;min-height:0;display:inline-flex;flex:0 1 auto;align-items:center;justify-content:center;gap:0;min-width:0;width:auto;color:inherit;background:transparent;border:none;height:auto;line-height:1;border-radius:0;font:inherit;box-shadow:none;text-shadow:none;padding:0;margin:0;transition:background .12s,color .12s}
 .nx-sheet :is(button,input,select,textarea):focus-visible{outline:2px solid #626262;outline-offset:1px}
 .nx-sheet button:disabled{cursor:default;opacity:.5}
-.nx-sheet .nx-head{position:relative;display:grid;grid-template-columns:94px minmax(0,1fr) 233px;align-items:center;gap:18px;padding:14px 26px;background:linear-gradient(90deg,#0002,#000b 18%,#000a 47%,#0003 67%,#000a 80%,#000b),url(assets/nocturne.webp) center 58%/cover #070707;color:#fff;box-shadow:inset 0 -7px 19px #10101066;outline:1px solid #626262;outline-offset:-6px}
+.nx-sheet .nx-head{position:relative;display:grid;grid-template-columns:94px minmax(0,1fr) 233px;align-items:center;gap:18px;padding:14px 26px;background:linear-gradient(90deg,#0004,#000e 15%,#000d 48%,#0008 67%,#000a 78%,#0009),url(assets/nocturne.webp) center 47%/cover #070707;color:#fff;box-shadow:inset 0 -7px 19px #10101066;outline:1px solid #626262;outline-offset:-6px}
 .nx-sheet .nx-head:after,.nx-sheet .nx-head:before{content:"✥";position:absolute;color:#8c8c8c;top:0;left:1px;font:17px Georgia}
 .nx-sheet .nx-head:after{right:1px;left:auto}
 .nx-sheet .nx-face{height:96px;width:96px;border:1px solid #e2e2e2;padding:3px;border-radius:0;background:#101010;box-shadow:0 0 0 2px #101010,0 0 0 3px #3c3c3c}
@@ -219,7 +219,7 @@ dialog.nx-reader .nx-paper img.nx-zoom{width:max(155%,1150px);cursor:zoom-out}
 .nx-sheet .nx-head .nx-namebtn:hover,.nx-sheet .nx-logbtn:hover {color:#fff; text-decoration:underline; text-underline-offset:3px}
 .nx-sheet .nx-face {border-color:#fff; box-shadow:0 0 0 1px #000,0 0 0 2px #eee}
 .nx-sheet .nx-face:hover {outline:2px solid #fff; outline-offset:3px}
-.nx-sheet .nx-res {background:#0007; padding:5px 6px}
+.nx-sheet .nx-res {background:#000a; padding:5px 6px}
 .nx-sheet .nx-track em {border:1px solid #999; background:#141414}
 .nx-sheet .nx-track .on {border-color:white}
 .nx-sheet .nx-mini {background:#151515; border-color:#aaa}
@@ -246,7 +246,7 @@ dialog.nx-reader .nx-paper img.nx-zoom{width:max(155%,1150px);cursor:zoom-out}
 .nx-sheet .nx-lex-top b {color:white}
 .nx-entry .nx-sound {color:#333}
 .nx-sheet .nx-scroll.nx-equipment {padding-top:0}
-.nx-sheet .nx-equipment h3 {background:#111 url(assets/brocade.svg);color:white;margin:0 0 15px;padding:12px 15px;border-bottom:3px double #ccc}
+.nx-sheet .nx-equipment h3 {background:#111 url(assets/brocade.svg);color:white;margin:0 -23px 15px;padding:12px 23px;border-bottom:3px double #ccc}
 .nx-card i {background:#eee;color:#161616;border-color:#999}
 .nx-card strong {margin-top:5px}
 @container(max-width:710px){.nx-sheet .nx-res{background:#000b}.nx-sheet .nx-head{background-position:66% 45%}}
