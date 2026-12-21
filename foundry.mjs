@@ -1,3 +1,4 @@
+import "./lore/reader.mjs";
 import {id,defaults,gearDefaults,derive,example,generate,clans,roads} from "./engine.mjs";
 import {makeState,attach} from "./sheet.mjs";
 const F=foundry.data.fields, A=foundry.applications, D=foundry.documents;

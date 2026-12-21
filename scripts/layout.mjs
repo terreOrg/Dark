@@ -1,4 +1,6 @@
 // Layout smoke tests on the journal contents in headless Chrome. No licensed Foundry runtime is used.
+import {execFileSync} from "node:child_process";
+import {tmpdir} from "node:os";
 import {chromium} from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,5 +38,37 @@ try {
   for(const [n,name] of [[1,"lasombra"],[13+9,"obtenebration"]]){
     await page.locator(".nx-folio").nth(n).screenshot({path:out+"/"+name+".jpg",quality:91});
   }
+  // Synthetic pages only: never put a player's book in CI or the distribution.
+  const source=fs.mkdtempSync(path.join(tmpdir(),"reader-"));
+  const dir=path.join(source,"EPUB");
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir,"content.opf"),"<id>vampire-the-dark-ages-20th-anniversary-edition</id>");
+  fs.writeFileSync(path.join(dir,"page_191.html"),"<p>index</p>");
+  fs.writeFileSync(path.join(dir,"page_279.html"),"<p>OCR fallback <img src='nope'/>"+("test ".repeat(120))+"</p>");
+  fs.writeFileSync(path.join(dir,"image_0280_00.jpeg"),await page.screenshot({type:"jpeg",clip:{x:0,y:0,width:200,height:240}}));
+  execFileSync("zip",["-q","-r","test.epub","EPUB"],{cwd:source});
+  await page.addScriptTag({path:"lore/reader.mjs"});
+  const link=page.locator('a[href="#noctis-da20-279-280"]').first();
+  const dialog=page.locator(".nx-reader");
+  await link.click({timeout:3000});
+  assert(await dialog.isVisible());
+  const input=dialog.locator("input");
+  await input.setInputFiles({name:"broken.epub",mimeType:"application/epub+zip",buffer:Buffer.from("broken")});
+  await page.waitForFunction(()=>document.querySelector(".nx-reader .nx-notice").textContent.includes("DRM"),null,{timeout:3000});
+  await input.setInputFiles(path.join(source,"test.epub"));
+  await dialog.locator(".nx-paper p").waitFor({timeout:4000});
+  assert.equal(await dialog.locator(".nx-paper img").count(),0);
+  assert.match(await dialog.innerText(),/OCR fallback/);
+  await dialog.locator('[aria-label="Следующая страница"]').click();
+  await dialog.locator("img").waitFor({timeout:4000});
+  assert(await dialog.locator("img").evaluate(el=>el.naturalWidth>0));
+  await dialog.locator('[aria-label="Закрыть"]').click();
+  await dialog.waitFor({state:"detached"});
+  await link.click();
+  await dialog.locator(".nx-paper p").waitFor({timeout:3000});
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({state:"detached"});
+  fs.rmSync(source,{recursive:true});
+  console.log("EPUB: invalid file, OCR, scan, navigation, session and close OK");
   fs.unlinkSync(file);
 } finally {await browser.close()}
