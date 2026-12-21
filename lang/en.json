@@ -1,1 +1,10 @@
-{"TYPES":{"Actor":{"vampire":"Каинит"},"Item":{"relic":"Снаряжение"}}}
+{
+  "TYPES": {
+    "Actor": {
+      "vampire": "Cainite (Каинит)"
+    },
+    "Item": {
+      "relic": "Equipment (Снаряжение)"
+    }
+  }
+}

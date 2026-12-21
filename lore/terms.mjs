@@ -439,8 +439,13 @@ export function heading(ru){
   if(Object.hasOwn(glossary,core))return prefix+term(core);
   return prefix+core.split(" • ").map(term).join(" • ");
 }
-// Restrict inline localization to complete named game terms in authored rules.
-// Longest match first so that Сила воли is not displayed as Strength.
-const inline=Object.keys(glossary).filter(k=>!k.includes("•")&&!/^(Пример|Состояние|Страж|Сила \d|Быстрота \d|Выносливость \d|Воины|Клинок|Стрельба|Присутствие|Пробуждение|Кровь|Воля|Форма зверя|Зверь|Лечение|Раны|Здоровье|Голод|Урон|Сложность|Вещь|Клан|Дорога|Навык|Знание|Атрибут|Талант|Дополнение|Ритуалы|Обращение|Убеждения|История|Дороги|Сир|Падение|Призыв|Натура|Маска|Изъян|Достоинство|Слабость|Дисциплины|Кланы|Атака|Поглощение|Сила воли|Роль|Кубики ±|Опыт|Поколение|Снаряжение|Достоинства и изъяны)$/.test(k)).sort((a,b)=>b.length-a.length);
-const rulePattern=new RegExp("(?<![А-Яа-яЁё])(?:Сила воли|"+inline.join("|")+")(?![А-Яа-яЁё])","gu");
-export const ruleText=s=>s.replace(rulePattern,term);
+// Match only dice pools in authored rules. Player text is never rewritten.
+const scores = /[А-ЯЁ][а-яё]+(?: [а-яё]+){0,2} \+ [А-ЯЁ][а-яё]+(?: [а-яё]+){0,2}/gu;
+export function ruleText(text){
+  return text.replace(scores, pair=>{
+    const [a,b]=pair.split(" + ");
+    if(!Object.hasOwn(glossary,a))return pair;
+    const second=Object.hasOwn(glossary,b)?b:b.split(" ")[0];
+    return term(a)+" + "+term(second)+b.slice(second.length);
+  });
+}

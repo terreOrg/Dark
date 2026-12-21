@@ -2,7 +2,7 @@
   "id": "noctis",
   "title": "Noctis • Vampire: Dark Ages 20",
   "description": "Неофициальная русская система V20 Dark Ages. Каиниты, генератор, справочник, бой и Дисциплины.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14"
@@ -48,7 +48,7 @@
   "packs": [
     {
       "name": "rules",
-      "label": "Noctis • I • Правила и создание",
+      "label": "Noctis • I • Rules & Character Creation (Правила и создание)",
       "path": "packs/rules",
       "type": "JournalEntry",
       "ownership": {
@@ -58,7 +58,7 @@
     },
     {
       "name": "clans",
-      "label": "Noctis • II • Кланы",
+      "label": "Noctis • II • Clans (Кланы)",
       "path": "packs/clans",
       "type": "JournalEntry",
       "ownership": {
@@ -68,7 +68,7 @@
     },
     {
       "name": "arts",
-      "label": "Noctis • III • Дисциплины",
+      "label": "Noctis • III • Disciplines (Дисциплины)",
       "path": "packs/arts",
       "type": "JournalEntry",
       "ownership": {
@@ -78,7 +78,7 @@
     },
     {
       "name": "roads",
-      "label": "Noctis • IV • Дороги",
+      "label": "Noctis • IV • Roads (Дороги)",
       "path": "packs/roads",
       "type": "JournalEntry",
       "ownership": {
@@ -88,7 +88,7 @@
     },
     {
       "name": "traits",
-      "label": "Noctis • V • Черты и Дополнения",
+      "label": "Noctis • V • Traits & Backgrounds (Черты и Дополнения)",
       "path": "packs/traits",
       "type": "JournalEntry",
       "ownership": {
@@ -98,7 +98,7 @@
     },
     {
       "name": "nature",
-      "label": "Noctis • VI • Натура и Маска",
+      "label": "Noctis • VI • Nature & Demeanor (Натура и Маска)",
       "path": "packs/nature",
       "type": "JournalEntry",
       "ownership": {
@@ -108,7 +108,7 @@
     },
     {
       "name": "equipment",
-      "label": "Noctis • VII • Арсенал",
+      "label": "Noctis • VII • Armory (Арсенал)",
       "path": "packs/equipment",
       "type": "Item",
       "ownership": {
@@ -118,7 +118,7 @@
     },
     {
       "name": "heroes",
-      "label": "Noctis • VIII • Каиниты",
+      "label": "Noctis • VIII • Cainites (Каиниты)",
       "path": "packs/heroes",
       "type": "Actor",
       "ownership": {
@@ -128,7 +128,7 @@
     },
     {
       "name": "gifts",
-      "label": "Noctis • IX • Достоинства и изъяны",
+      "label": "Noctis • IX • Merits & Flaws (Достоинства и изъяны)",
       "path": "packs/gifts",
       "type": "JournalEntry",
       "ownership": {
@@ -138,7 +138,7 @@
     },
     {
       "name": "rites",
-      "label": "Noctis • X • Ритуалы",
+      "label": "Noctis • X • Rituals (Ритуалы)",
       "path": "packs/rites",
       "type": "JournalEntry",
       "ownership": {
@@ -149,5 +149,5 @@
   ],
   "url": "https://github.com/terreOrg/Dark",
   "manifest": "https://raw.githubusercontent.com/terreOrg/Dark/main/system.json",
-  "download": "https://raw.githubusercontent.com/terreOrg/Dark/main/dist/noctis-1.1.0.zip"
+  "download": "https://raw.githubusercontent.com/terreOrg/Dark/main/dist/noctis-1.2.0.zip"
 }

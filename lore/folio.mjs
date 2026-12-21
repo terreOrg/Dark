@@ -1,9 +1,9 @@
+import {term,ruleText} from "./terms.mjs";
 import {lineages} from "./clans.mjs";
 import {traditions} from "./arts.mjs";
 import {clans, discs} from "../engine.mjs";
 import {levels} from "./levels.mjs";
 
-const english=["Celerity","Potence","Presence","Auspex","Dominate","Fortitude","Animalism","Obfuscate","Protean","Obtenebration","Necromancy","Dementation","Chimerstry","Serpentis","Thaumaturgy","Vicissitude","Quietus Hematus","Quietus Cruscitus"];
 const names=[...discs,"Квиетус • Cruscitus"];
 const kin=Object.entries(clans);
 const clanName=i=>i===5?"Ассамиты":kin[i][1][0];
@@ -14,34 +14,34 @@ export const pageKey=(pack,j)=>key(pack,j).slice(0,10)+String(j+1).padStart(3,"0
 const tag=(pack,i,label,interactive)=>interactive?"@UUID[Compendium.noctis."+pack+".JournalEntry."+key(pack,i)+"]{"+label+"}":label;
 const portraits=i=>"systems/noctis/assets/clans/"+kin[i][0]+".webp";
 const par=s=>"<p>"+s+"</p>";
-const part=(t,s)=>"<h3>"+t+"</h3>"+par(s);
+const part=(t,s)=>"<h3>"+term(t)+"</h3>"+par(s);
 const heading=(cap,name,sub)=>'<div class="nx-rubric">'+cap+'</div><h2>'+name+'</h2><div class="nx-sub">'+sub+'</div>';
 const shell=content=>'<section class="nx-journal nx-folio">'+content+'<div class="nx-fin">❦</div></section>';
 function clan(i,interactive){
  const name=clanName(i),d=lineages[name], [,ids,curse,example]=kin[i][1];
- const arts=indices=>indices.map(k=>'<div class="nx-gift"><strong>'+tag("arts",k,names[k],interactive)+'</strong> · '+banners[k]+'</div>').join("");
- let body=heading("Liber II  ·   Книга кланов",name,d.epithet);
+ const arts=indices=>indices.map(k=>'<div class="nx-gift"><strong>'+tag("arts",k,term(names[k]),interactive)+'</strong> · '+banners[k]+'</div>').join("");
+ let body=heading("Liber II  ·   "+term("Книга кланов"),term(name),d.epithet.split(" • ").map(term).join(" • "));
  body+='<figure class="nx-effigy"><img src="'+portraits(i)+'" alt="'+d.portrait+'" loading="lazy" width="360" height="520"><figcaption>'+d.portrait+'</figcaption></figure>';
  body+='<div class="nx-lead">'+par(d.lead)+'</div>'+part("История и положение",d.history)+part("Кого обращают",d.embrace)+part("Уклад и убежища",d.court);
- body+='<div class="nx-clear"><h3>Клановые Дисциплины'+(i===5?" · визири":"")+'</h3>'+arts(ids)+'</div>';
+ body+='<div class="nx-clear"><h3>'+term(i===5?"Клановые Дисциплины · визири":"Клановые Дисциплины")+'</h3>'+arts(ids)+'</div>';
  body+='<div class="nx-curse">'+part(i===5?"Слабость визирей":"Слабость крови",curse)+par("<em>В игре. "+example+"</em>")+'</div>';
  if(i===5){
-  body+='<h3>Воины</h3>'+arts([0,7,17])+par("<strong>Слабость.</strong> Сверхъестественная проверка на диаблери всегда показывает вину воина, даже если он никогда не пил крови каинита.");
-  body+='<h3>Чародеи</h3>'+arts([3,0])+par("Ассамитское чародейство · Дур-Ан-Ки. Родственная традиция — "+tag("arts",14,names[14],interactive)+". У неё свои пути и ритуалы.")+par("<strong>Слабость.</strong> Сложность обнаружения магии на чародее и вокруг него снижена на 2. При противодействии определяющая сила считается на две ступени выше.")+par("В генераторе представлен визирь. Другие касты описаны для ручной настройки.");
+  body+='<h3>'+term("Воины")+'</h3>'+arts([0,7,17])+par("<strong>Weakness (Слабость).</strong> Сверхъестественная проверка на диаблери всегда показывает вину воина, даже если он никогда не пил крови каинита.");
+  body+='<h3>'+term("Чародеи")+'</h3>'+arts([3,0])+par("Dur-An-Ki (Ассамитское чародейство). Родственная традиция — "+tag("arts",14,term(names[14]),interactive)+". У неё свои пути и ритуалы.")+par("<strong>Weakness (Слабость).</strong> Сложность обнаружения магии на чародее и вокруг него снижена на 2. При противодействии определяющая сила считается на две ступени выше.")+par("В генераторе представлен визирь. Другие касты описаны для ручной настройки.");
  }
  return shell(body+part("Дороги",d.road)+part("На пороге ночи",d.hook));
 }
 function art(i,interactive){
  const name=names[i],d=traditions[name];
- const links=kin.flatMap(([,c],k)=>c[1].includes(i)||k===5&&[0,7,14,17].includes(i)?[tag("clans",k,clanName(k)+(k===5?({0:" · воины и чародеи",7:" · воины",17:" · воины",14:" · чародеи",3:" · визири и чародеи"}[i]??" · визири"):""),interactive)]:[]);
- let body=heading("Liber III  ·   "+english[i],name,banners[i])+'<div class="nx-lead">'+par(d.lead)+'</div>';
- body+='<div class="nx-kin"><strong>Кланы</strong> '+links.join(" · ")+'</div>';
+ const links=kin.flatMap(([,c],k)=>c[1].includes(i)||k===5&&[0,7,14,17].includes(i)?[tag("clans",k,term(clanName(k))+(k===5?({0:" · воины и чародеи",7:" · воины",17:" · воины",14:" · чародеи",3:" · визири и чародеи"}[i]??" · визири"):""),interactive)]:[]);
+ let body=heading("Liber III  ·   "+term("Дисциплины"),term(name),i===10?term(banners[i]):i===14?"Potestas Vitae (Путь крови)":banners[i])+'<div class="nx-lead">'+par(d.lead)+'</div>';
+ body+='<div class="nx-kin"><strong>Clans (Кланы)</strong> '+links.join(" · ")+'</div>';
  body+=part("Применение",d.practice)+par(d.limit);
- if(i>=16)body+=par("Другая ветвь · "+tag("arts",33-i,names[33-i],interactive));
+ if(i>=16)body+=par("Другая ветвь · "+tag("arts",33-i,term(names[33-i]),interactive));
  body+='<div class="nx-rubric nx-ladder">Ступени I — V</div>';
  levels[i].forEach((line,j)=>{
   const [title,rule]=line.split("|");
-  body+='<div class="nx-rank"><h3><span class="nx-pips">'+dots(j+1)+'</span> '+title+'</h3>'+par(rule)+'<p class="nx-use"><em>'+d.uses[j]+'</em></p></div>';
+  body+='<div class="nx-rank"><h3><span class="nx-pips">'+dots(j+1)+'</span> '+term(title)+'</h3>'+par(ruleText(rule))+'<p class="nx-use"><em>'+d.uses[j]+'</em></p></div>';
  });
  return shell(body);
 }
@@ -49,6 +49,6 @@ export function folios(pack){
  const clanBook=pack==="clans";
  return (clanBook?kin:names).map((_,i)=>{
   const name=clanBook?clanName(i):names[i],draw=clanBook?clan:art;
-  return {name,pages:[[name,draw(i,true)]],html:draw(i,false)};
+  return {name:term(name),pages:[[term(name),draw(i,true)]],html:draw(i,false)};
  });
 }

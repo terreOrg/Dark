@@ -24,3 +24,18 @@ assert.equal(pool(a,{a:1,b:3,mod:0}).dice,8);assert.throws(()=>pool(a,{a:1,b:29,
 harm(a,1);harm(a,3);assert.equal(a.injury[0],3);assert.equal(derive(a).penalty,1);
 assert.equal(books.arts.length,18);
 console.log(count,"generated builds OK");
+
+import {levels} from "../lore/levels.mjs";
+import {term,ruleText} from "../lore/terms.mjs";
+assert.equal(books.clans[1].name,"Lasombra (Ласомбра)");
+assert.equal(books.arts[9].name,"Obtenebration (Власть над Тенью)");
+assert.equal(ruleText("Ловкость + Драка"),"Dexterity (Ловкость) + Brawl (Драка)");
+for(const [i,group] of levels.entries())for(const item of group){
+  const ru=item.split("|")[0];
+  assert.notEqual(term(ru),ru);
+  assert(books.arts[i].html.includes(term(ru)));
+}
+for(const list of Object.values(books))for(const entry of list){
+  assert(/[a-z]/i.test(entry.name) && entry.name.includes("("),entry.name);
+  assert(!entry.name.includes("undefined"));
+}
