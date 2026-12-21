@@ -11,7 +11,7 @@ const banners=["Скорость","Физическая сила","Власть 
 export const key=(pack,j)=>("nx"+pack+"0".repeat(10)+String(j+1).padStart(3,"0")).slice(0,13)+String(j+1).padStart(3,"0");
 export const pageKey=(pack,j)=>key(pack,j).slice(0,10)+String(j+1).padStart(3,"0")+"001";
 const tag=(pack,i,label,interactive)=>interactive?"@UUID[Compendium.noctis."+pack+".JournalEntry."+key(pack,i)+"]{"+label+"}":label;
-const portraits=i=>"systems/noctis/assets/clans/"+kin[i][0]+".webp";
+const portraits=i=>"systems/noctis/assets/clans/ink-"+kin[i][0]+".webp";
 const par=s=>"<p>"+s+"</p>";
 const part=(t,s)=>"<h3>"+term(t)+"</h3>"+par(s);
 const heading=(cap,name,sub)=>'<div class="nx-rubric">'+cap+'</div><h2>'+name+'</h2><div class="nx-sub">'+sub+'</div>';
@@ -20,7 +20,7 @@ function clan(i,interactive){
  const name=clanName(i),d=lineages[name], [,ids,curse,example]=kin[i][1];
  const arts=indices=>indices.map(k=>'<div class="nx-gift"><strong>'+tag("arts",k,term(names[k]),interactive)+'</strong> · '+banners[k]+'</div>').join("");
  let body=heading("Liber II  ·   "+term("Книга кланов"),term(name),d.epithet.split(" • ").map(term).join(" • "));
- body+='<figure class="nx-effigy"><img src="'+portraits(i)+'" alt="'+d.portrait+'" loading="lazy" width="360" height="520"><figcaption>'+d.portrait+'</figcaption></figure>';
+ body+='<figure class="nx-effigy"><img src="'+portraits(i)+'" alt="'+d.portrait+'" loading="lazy" width="480" height="720"><figcaption>'+d.portrait+'</figcaption></figure>';
  body+='<div class="nx-lead">'+par(d.lead)+'</div>'+part("История и положение",d.history)+part("Кого обращают",d.embrace)+part("Уклад и убежища",d.court);
  body+='<div class="nx-clear"><h3>'+term(i===5?"Клановые Дисциплины · визири":"Клановые Дисциплины")+'</h3>'+arts(ids)+'</div>';
  body+='<div class="nx-curse">'+part(i===5?"Слабость визирей":"Слабость крови",curse)+par("<em>В игре. "+example+"</em>")+'</div>';

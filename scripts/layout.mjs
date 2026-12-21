@@ -31,7 +31,7 @@ try {
     assert.equal(result.length,31);
     for(const [i,r] of result.entries()){
       assert(r.overflow<2 && r.height>450,JSON.stringify(r));
-      if(i<13)assert.equal(r.portrait,360);else assert.equal(r.ranks,5);
+      if(i<13)assert.equal(r.portrait,480);else assert.equal(r.ranks,5);
     }
     console.log("31 folios at",width,"px, all within bounds");
   }

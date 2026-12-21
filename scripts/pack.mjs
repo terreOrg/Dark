@@ -28,21 +28,29 @@ async function unpack(dir,out,documentType="JournalEntry"){
   return read(tmp+"/"+out);
 }
 const hash=b=>createHash("sha256").update(b).digest("hex");
+fs.rmSync("assets/clans",{recursive:true,force:true});
 mkdir("assets/clans");
-const hashes=new Set();
-for(const [i,name] of Object.keys(clans).entries()){
-  const source=i===0?"assets/agata.png":i<=6?"assets/clans-west.png":"assets/clans-east.png";
-  const picture=sharp(source);
-  if(i){
-    const {width,height}=await picture.metadata();
-    const col=(i-1)%3,row=Math.floor(((i-1)%6)/3);
-    const w=Math.floor(width/3),h=Math.floor(height/2);
-    picture.extract({left:w*col+7,top:h*row+8,width:w-14,height:h-16});
+const hashes=new Set(),proof=[];
+const quadrants=["brujah","lasombra","nosferatu","gangrel","cappadocian","assamite","malkavian","ravnos","setite","toreador","tremere","tzimisce","ventrue"];
+assert.deepEqual(Object.keys(clans).sort(),[...quadrants].sort());
+for(const [i,name] of quadrants.entries()){
+  const picture=sharp("artwork/clans-"+(1+Math.floor(i/4))+".png");
+  const {width,height}=await picture.metadata();
+  if(i<12){
+    const w=Math.floor(width/2),h=Math.floor(height/2);
+    picture.extract({left:w*(i%2)+9,top:h*(i%4>>1)+10,width:w-18,height:h-20});
   }
-  const bytes=await picture.resize(360,520,{fit:"cover",position:"centre"}).webp({quality:90}).toBuffer();
+  const bytes=await picture.resize(480,720,{fit:"fill"}).greyscale().webp({quality:93}).toBuffer();
   hashes.add(hash(bytes));
-  fs.writeFileSync("assets/clans/"+name+".webp",bytes);
+  const pixels=await sharp(bytes).removeAlpha().raw().toBuffer();
+  for(let j=0;j<pixels.length;j+=3)assert(pixels[j]===pixels[j+1]&&pixels[j]===pixels[j+2],name);
+  fs.writeFileSync("assets/clans/ink-"+name+".webp",bytes);
+  const x=12+(i%5)*180+(i>9?180:0),y=12+Math.floor(i/5)*288;
+  proof.push({input:await sharp(bytes).resize(168,252).png().toBuffer(),left:x,top:y});
+  proof.push({input:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="168" height="28"><text x="84" text-anchor="middle" y="19" font-family="serif" font-size="13" fill="#eedab5">'+name.toUpperCase()+'</text></svg>'),left:x,top:y+252});
 }
+mkdir("docs");
+await sharp({create:{width:912,height:876,channels:3,background:"#221719"}}).composite(proof).jpeg({quality:93}).toFile("docs/clans.jpg");
 assert.equal(hashes.size,13);
 const sources=new Map();
 for(const pack of ["clans","arts"]){
