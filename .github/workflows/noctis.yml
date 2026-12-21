@@ -3,15 +3,55 @@ on:
   push:
     paths:
       - '**.mjs'
+      - 'system.json'
+      - 'noctis.css'
       - '.github/workflows/noctis.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: node tests/rules.mjs
+      - name: Install build tools
+        run: npm install --no-save --no-audit --no-fund @foundryvtt/foundryvtt-cli@3.0.5 sharp@0.33.5 playwright-core@1.55.0
+      - name: Build and verify the installable system
+        run: node scripts/pack.mjs
+      - name: Prepare release files
+        run: tar -cf "$RUNNER_TEMP/package.tar" assets/clans packs/arts packs/clans dist/noctis-1.1.0.zip dist/noctis-1.1.0.zip.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-package
+          path: ${{ runner.temp }}/package.tar
+          retention-days: 7
+  package:
+    needs: verify
+    if: github.ref == 'refs/heads/compendium-1.1' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Package Noctis'))
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-package
+          path: ${{ runner.temp }}
+      - name: Record verified assets on the release branch
+        run: |
+          rm -rf packs/clans packs/arts
+          tar -xf "$RUNNER_TEMP/package.tar"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- assets/clans packs/arts packs/clans dist/noctis-1.1.0.zip dist/noctis-1.1.0.zip.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish validated 1.1.0 assets and installation archive"
+          git push origin HEAD:refs/heads/compendium-1.1
