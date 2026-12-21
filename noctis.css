@@ -246,7 +246,7 @@ dialog.nx-reader .nx-paper img.nx-zoom{width:max(155%,1150px);cursor:zoom-out}
 .nx-sheet .nx-lex-top b {color:white}
 .nx-entry .nx-sound {color:#333}
 .nx-sheet .nx-scroll.nx-equipment {padding-top:0}
-.nx-sheet .nx-equipment h3 {background:#111 url(assets/brocade.svg);color:white;margin:0 -23px 15px;padding:12px 23px;border-bottom:3px double #ccc}
+.nx-sheet .nx-equipment h3 {background:#111 url(assets/brocade.svg);color:white;margin:0 0 15px;padding:12px 15px;border-bottom:3px double #ccc}
 .nx-card i {background:#eee;color:#161616;border-color:#999}
 .nx-card strong {margin-top:5px}
 @container(max-width:710px){.nx-sheet .nx-res{background:#000b}.nx-sheet .nx-head{background-position:66% 45%}}
