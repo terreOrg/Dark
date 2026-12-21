@@ -2,6 +2,9 @@ name: Noctis
 on:
   push:
     paths:
+      - 'packs/**'
+      - 'assets/**'
+      - 'dist/**'
       - '**.mjs'
       - 'system.json'
       - 'noctis.css'
@@ -23,37 +26,19 @@ jobs:
       - run: node tests/rules.mjs
       - name: Install build tools
         run: npm install --no-save --no-audit --no-fund @foundryvtt/foundryvtt-cli@3.0.5 sharp@0.33.5 playwright-core@1.55.0
+      - name: Verify published ZIP on the release branch and main
+        if: github.ref == 'refs/heads/main' || startsWith(github.event.head_commit.message, 'Verify published')
+        run: node scripts/verify-release.mjs
       - name: Build and verify the installable system
         run: node scripts/pack.mjs
       - name: Check 31 folios at three viewport sizes
         run: node scripts/layout.mjs
-      - name: Prepare release files
-        run: tar -cf "$RUNNER_TEMP/package.tar" docs/lasombra.jpg docs/obtenebration.jpg assets/clans packs/arts packs/clans dist/noctis-1.1.0.zip dist/noctis-1.1.0.zip.json
       - uses: actions/upload-artifact@v4
         with:
           name: verified-package
-          path: ${{ runner.temp }}/package.tar
+          path: |
+            dist/noctis-*.zip
+            dist/noctis-*.zip.json
+            docs/lasombra.jpg
+            docs/obtenebration.jpg
           retention-days: 7
-  package:
-    needs: verify
-    if: github.ref == 'refs/heads/compendium-1.1' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'Package Noctis'))
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-package
-          path: ${{ runner.temp }}
-      - name: Record verified assets on the release branch
-        run: |
-          rm -rf packs/clans packs/arts
-          tar -xf "$RUNNER_TEMP/package.tar"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- docs/lasombra.jpg docs/obtenebration.jpg assets/clans packs/arts packs/clans dist/noctis-1.1.0.zip dist/noctis-1.1.0.zip.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Publish validated 1.1.0 assets and installation archive"
-          git push origin HEAD:refs/heads/compendium-1.1
