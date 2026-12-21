@@ -1,0 +1,22 @@
+{
+  "version": "1.2.0",
+  "sha256": "d60e3bb67949a5e47f0d0191d0278a2ff419b88ed1796428d3290d63f63ba4f6",
+  "packs": {
+    "rules": 15,
+    "clans": 13,
+    "arts": 18,
+    "roads": 7,
+    "traits": 51,
+    "nature": 14,
+    "equipment": 22,
+    "heroes": 2,
+    "gifts": 24,
+    "rites": 9
+  },
+  "bilingualEntries": 173,
+  "docs": 175,
+  "pages": 158,
+  "links": 90,
+  "portraits": 13,
+  "levels": 90
+}
